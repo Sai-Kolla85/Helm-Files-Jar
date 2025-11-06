@@ -1,0 +1,69 @@
+# ===============================
+# 🚀 MySQL Service
+# ===============================
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  labels:
+    app: mysql
+  annotations:
+    description: "MySQL database service (internal access only)"
+spec:
+  selector:
+    app: mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+  type: ClusterIP
+
+---
+
+# ===============================
+# 🧩 Backend Service
+# ===============================
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    app: backend
+  annotations:
+    description: "Spring Boot backend service"
+spec:
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: {{ .Values.backend.port }}
+      targetPort: {{ .Values.backend.port }}
+{{- if .Values.backend.nodePort }}
+      nodePort: {{ .Values.backend.nodePort }}
+{{- end }}
+  type: {{ if .Values.backend.nodePort }}NodePort{{ else }}ClusterIP{{ end }}
+
+---
+
+# ===============================
+# 💻 Frontend Service
+# ===============================
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+  annotations:
+    description: "Frontend service (UI access)"
+spec:
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: {{ .Values.frontend.port }}
+      targetPort: {{ .Values.frontend.port }}
+{{- if .Values.frontend.nodePort }}
+      nodePort: {{ .Values.frontend.nodePort }}
+{{- end }}
+  type: {{ if .Values.frontend.nodePort }}NodePort{{ else }}ClusterIP{{ end }}
